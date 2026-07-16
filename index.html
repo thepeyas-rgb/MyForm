@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MyForm</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#111;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+
+width:350px;
+background:#222;
+padding:25px;
+border-radius:15px;
+
+}
+
+h2{
+color:white;
+text-align:center;
+margin-bottom:20px;
+}
+
+input,textarea{
+
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+outline:none;
+
+}
+
+textarea{
+
+height:120px;
+resize:none;
+
+}
+
+button{
+
+width:100%;
+padding:14px;
+background:#00c853;
+color:white;
+font-size:18px;
+border:none;
+border-radius:8px;
+
+}
+
+button:hover{
+
+background:#00a844;
+
+}
+
+#status{
+
+color:white;
+text-align:center;
+margin-top:15px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Contact Form</h2>
+
+<input
+type="text"
+id="name"
+placeholder="Your Name"
+>
+
+<input
+type="text"
+id="phone"
+placeholder="Phone Number"
+>
+
+<textarea
+id="message"
+placeholder="Write Message..."
+></textarea>
+
+<button id="sendBtn">
+Submit
+</button>
+
+<p id="status"></p>
+
+</div>
+
+<script type="module">
+
+// Part 2 এখান থেকে শুরু হবে
+// Firebase SDK
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyBT0kmp1YYpwFUo5tscgHJznpEi9oOppb8",
+  authDomain: "myform-a432d.firebaseapp.com",
+  databaseURL: "https://myform-a432d-default-rtdb.firebaseio.com",
+  projectId: "myform-a432d",
+  storageBucket: "myform-a432d.firebasestorage.app",
+  messagingSenderId: "485354225560",
+  appId: "1:485354225560:web:a7993a4c743b9b0422b5ed"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// Elements
+const name = document.getElementById("name");
+const phone = document.getElementById("phone");
+const message = document.getElementById("message");
+const status = document.getElementById("status");
+const sendBtn = document.getElementById("sendBtn");
+sendBtn.addEventListener("click", async () => {
+
+  if (
+    name.value.trim() === "" ||
+    message.value.trim() === ""
+  ) {
+    status.innerText = "Name এবং Message লিখুন!";
+    return;
+  }
+
+  try {
+
+    await push(ref(db, "messages"), {
+
+      name: name.value,
+      phone: phone.value,
+      message: message.value,
+      time: new Date().toLocaleString()
+
+    });
+
+    status.innerText = "✅ Successfully Sent!";
+
+    name.value = "";
+    phone.value = "";
+    message.value = "";
+
+  } catch (err) {
+
+    console.log(err);
+    status.innerText = "❌ Failed!";
+
+  }
+
+});
+</script>
+
+</body>
+</html>
